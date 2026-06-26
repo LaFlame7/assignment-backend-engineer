@@ -1,0 +1,67 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  runtime      = "nodejs"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String
+  password  String
+  brandId   String   @map("brand_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  sessions Session[]
+
+  @@unique([email, brandId])
+  @@index([brandId])
+  @@map("users")
+}
+
+model Session {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  brandId   String   @map("brand_id")
+  token     String   @unique
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([brandId])
+  @@map("sessions")
+}
+
+model RawEvent {
+  id              String   @id @default(uuid())
+  brandId         String   @map("brand_id")
+  provider        String
+  providerType    String   @map("provider_type") // "psp" | "gsp"
+  idempotencyKey  String   @map("idempotency_key")
+  payload         Json
+  headers         Json     @default("{}")
+  processedAt     DateTime? @map("processed_at")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  @@index([brandId])
+  @@index([provider, providerType])
+  @@map("raw_events")
+}
+
+model IdempotencyKey {
+  id        String   @id @default(uuid())
+  key       String
+  brandId   String   @map("brand_id")
+  eventId   String?  @map("event_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([key, brandId])
+  @@map("idempotency_keys")
+}

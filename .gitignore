@@ -1,0 +1,17 @@
+# Dependencies
+node_modules
+
+# Build output
+dist
+
+# Prisma generated client (run `prisma generate`)
+src/generated
+
+# Test coverage
+coverage
+
+# Environment variables (committed: .env.example)
+.env
+
+# Logs
+*.log
